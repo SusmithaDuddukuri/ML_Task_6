@@ -60,7 +60,7 @@ function buildClinicalPdf({patient,model,tips}){
  const enc=new TextEncoder();
  const safe=v=>String(v??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/[’]/g,"'");
  const esc=t=>safe(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
- const wrap=(text,max=78)=>{const words=safe(text).split(/\s+/).filter(Boolean),out=[];let line='';for(const w of words){const c=(line+' '+w).trim();if(c.length>max){if(line)out.push(line);line=w}else line=c}if(line)out.push(line);return out.length?out:[''];};
+ const wrap=(text,max=82)=>{const words=safe(text).split(/\s+/).filter(Boolean),out=[];let line='';for(const w of words){const c=(line+' '+w).trim();if(c.length>max){if(line)out.push(line);line=w}else line=c}if(line)out.push(line);return out.length?out:[''];};
  const name=patient?.name||'Not provided', id=patient?.patientId||patient?.id||'Not provided', age=patient?.age??'Not provided';
  const condition=patient?.condition||'Clinical risk assessment', date=patient?.date||new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
  const risk=patient?.risk!=null?`${patient.risk}% - ${patient.band||'Risk estimate'}`:'Pending';
@@ -68,28 +68,46 @@ function buildClinicalPdf({patient,model,tips}){
  const riskFill=riskBand==='high'?'0.75 0.25 0.25':riskBand==='moderate'?'0.85 0.55 0.12':'0.18 0.55 0.38';
  const guidance=(tips||[]).filter(Boolean).slice(0,6);
  const inputEntries=Object.entries(patient?.values||{}).slice(0,12);
- const pages=[]; let stream='';
- const ops=[]; const text=(x,y,str,size=10,bold=false)=>{ops.push(`BT\n/${bold?'F2':'F1'} ${size} Tf\n0 0 0 rg\n1 0 0 1 ${x} ${y} Tm\n(${esc(str)}) Tj\nET\n`)};
+ const pages=[]; const ops=[];
+ const text=(x,y,str,size=9,bold=false)=>{ops.push(`BT\n/${bold?'F2':'F1'} ${size} Tf\n0 0 0 rg\n1 0 0 1 ${x} ${y} Tm\n(${esc(str)}) Tj\nET\n`)};
  const colorText=(x,y,str,size,rgb,bold=false)=>{ops.push(`BT\n/${bold?'F2':'F1'} ${size} Tf\n${rgb} rg\n1 0 0 1 ${x} ${y} Tm\n(${esc(str)}) Tj\nET\n`)};
  const rect=(x,y,w,h,fill,stroke=null,lw=1)=>{if(fill)ops.push(`${fill} rg\n${x} ${y} ${w} ${h} re f\n`);if(stroke)ops.push(`${stroke} RG\n${lw} w\n${x} ${y} ${w} ${h} re S\n`)};
  const line=(x1,y1,x2,y2,rgb='0.84 0.87 0.91',lw=1)=>ops.push(`${rgb} RG\n${lw} w\n${x1} ${y1} m ${x2} ${y2} l S\n`);
- const section=(label,y)=>{colorText(52,y,label.toUpperCase(),9,'0.18 0.35 0.52',true);line(52,y-8,560,y-8)};
- const field=(x,y,label,value,w=244)=>{colorText(x,y,label.toUpperCase(),6.5,'0.40 0.45 0.50',true);text(x,y-15,value,8.5,true);line(x,y-23,x+w,y-23)};
- const beginPage=(pageNo)=>{ops.length=0;rect(0,0,612,792,'0.97 0.98 0.99');rect(0,742,612,50,'0.10 0.24 0.36');colorText(52,768,'CAREAXIS HEALTH',11.5,'1 1 1',true);colorText(52,751,'CLINICAL INTELLIGENCE',6.2,'0.82 0.90 0.95');colorText(500,768,'REPORT',7.2,'1 1 1',true);colorText(500,752,`Page ${pageNo}`,6.2,'0.82 0.90 0.95');};
- const finishPage=()=>{line(52,42,560,42,'0.80 0.84 0.88');colorText(52,27,'CareAxis Health | Clinical decision support',7,'0.45 0.49 0.54');colorText(390,27,`Confidential clinical document | ${REPORT_TEMPLATE}`,7,'0.45 0.49 0.54');pages.push(ops.join(''));};
+ const section=(label,y)=>{colorText(52,y,label.toUpperCase(),8.5,'0.18 0.35 0.52',true);line(52,y-7,560,y-7)};
+ const field=(x,y,label,value,w=244)=>{colorText(x,y,label.toUpperCase(),6.2,'0.40 0.45 0.50',true);text(x,y-14,String(value),8.2,true);line(x,y-21,x+w,y-21)};
+ const beginPage=(pageNo)=>{ops.length=0;rect(0,0,612,792,'0.97 0.98 0.99');rect(0,742,612,50,'0.10 0.24 0.36');colorText(52,768,'CAREAXIS HEALTH',11,'1 1 1',true);colorText(52,751,'CLINICAL INTELLIGENCE',6,'0.82 0.90 0.95');colorText(500,768,'REPORT',7,'1 1 1',true);colorText(500,752,`Page ${pageNo}`,6,'0.82 0.90 0.95')};
+ const finishPage=()=>{line(52,42,560,42,'0.80 0.84 0.88');colorText(52,27,'CareAxis Health | Clinical decision support',6.5,'0.45 0.49 0.54');colorText(390,27,`Confidential clinical document | ${REPORT_TEMPLATE}`,6.5,'0.45 0.49 0.54');pages.push(ops.join(''))};
  beginPage(1);
- colorText(52,706,'RISK ASSESSMENT REPORT',11,'0.10 0.24 0.36',true);colorText(52,689,'Structured clinical assessment summary',7.2,'0.35 0.40 0.45');
- rect(424,678,136,34,riskFill);colorText(438,699,'RISK RESULT',6,'1 1 1',true);colorText(438,684,risk,8.2,'1 1 1',true);
+ colorText(52,706,'RISK ASSESSMENT REPORT',10.5,'0.10 0.24 0.36',true);colorText(52,690,'Structured clinical assessment summary',7,'0.35 0.40 0.45');
+ rect(424,678,136,34,riskFill);colorText(438,699,'RISK RESULT',5.8,'1 1 1',true);colorText(438,684,risk,8,'1 1 1',true);
  section('Patient details',646);field(52,631,'Patient name',name,244);field(318,631,'Record ID',id,242);field(52,584,'Age',String(age),244);field(318,584,'Assessment',condition,242);field(52,537,'Assessment date',date,244);field(318,537,'Result',risk,242);
- section('Assessment and model',492);rect(52,455,508,32,'1 1 1','0.84 0.87 0.91');colorText(66,475,'MODEL',6.5,'0.40 0.45 0.50',true);text(66,461,model?.name||'Not provided',8,true);colorText(290,475,'ALGORITHM',6.5,'0.40 0.45 0.50',true);text(290,461,model?.algorithm||'Not provided',8,true);colorText(445,475,'VERSION',6.5,'0.40 0.45 0.50',true);text(445,461,model?.version||'Not provided',8,true);
- colorText(52,431,'Model status',6.5,'0.40 0.45 0.50',true);text(125,431,'Production',8,true);
- let y=405; if(inputEntries.length){section('Assessment inputs',y);y-=28;inputEntries.forEach(([k,v],i)=>{if(i%2===0)rect(52,y-8,508,26,i%4===0?'0.96 0.97 0.98':'1 1 1');colorText(64,y,k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase()),7.5,'0.40 0.45 0.50',true);text(245,y,String(v),8);y-=26;if(y<90){finishPage();beginPage(pages.length+1);y=700;section('Assessment inputs - continued',y);y-=28;}})}
- if(y<170){finishPage();beginPage(pages.length+1);y=700;} section('Clinical guidance',y);y-=24;
- guidance.forEach((tip,i)=>{const lines=wrap(`${i+1}. ${tip}`,88);const h=18+lines.length*11;rect(52,y-h+5,508,h,'1 1 1','0.86 0.89 0.92');colorText(66,y-10,'GUIDANCE',7,'0.18 0.35 0.52',true);lines.forEach((ln,j)=>text(66,y-23-j*11,ln,7.8));y-=h+9;if(y<105&&i<guidance.length-1){finishPage();beginPage(pages.length+1);y=700;}});
- if(y<125){finishPage();beginPage(pages.length+1);y=700;} section('Clinical note',y);y-=24;wrap('Risk estimates are decision-support outputs and require qualified professional review. This report is not a diagnosis and should be interpreted alongside clinical history, examination and appropriate testing.',92).forEach((ln,i)=>text(52,y-i*11,ln,7.4));
+ section('Assessment and model',492);rect(52,455,508,32,'1 1 1','0.84 0.87 0.91');colorText(66,475,'MODEL',6.2,'0.40 0.45 0.50',true);text(66,461,model?.name||'Not provided',7.8,true);colorText(290,475,'ALGORITHM',6.2,'0.40 0.45 0.50',true);text(290,461,model?.algorithm||'Not provided',7.8,true);colorText(445,475,'VERSION',6.2,'0.40 0.45 0.50',true);text(445,461,model?.version||'Not provided',7.8,true);
+ colorText(52,431,'Model status',6.2,'0.40 0.45 0.50',true);text(125,431,'Production',7.8,true);
+ let y=405;
+ if(inputEntries.length){
+   section('Assessment inputs',y); y-=28;
+   for(let i=0;i<inputEntries.length;i+=2){
+     const row=inputEntries.slice(i,i+2); rect(52,y-10,508,30,i%4===0?'0.96 0.97 0.98':'1 1 1','0.90 0.92 0.94');
+     row.forEach(([k,v],j)=>{const x=j===0?64:318;const label=k.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());colorText(x,y+2,label,6.5,'0.40 0.45 0.50',true);text(x,y-7,String(v),7.8,true)});
+     y-=35;
+   }
+ }
+ if(y<225){finishPage();beginPage(pages.length+1);y=700;}
+ section('Clinical guidance',y);y-=20;
+ guidance.forEach((tip,i)=>{
+   const lines=wrap(`${i+1}. ${tip}`,94); const h=17+lines.length*10;
+   if(y-h<92){finishPage();beginPage(pages.length+1);y=700;section('Clinical guidance - continued',y);y-=20;}
+   rect(52,y-h+5,508,h,'1 1 1','0.86 0.89 0.92');
+   colorText(66,y-8,'GUIDANCE',6.2,'0.18 0.35 0.52',true);
+   lines.forEach((ln,j)=>text(66,y-19-j*10,ln,7.1));
+   y-=h+7;
+ });
+ if(y<122){finishPage();beginPage(pages.length+1);y=700;}
+ section('Clinical note',y);y-=20;
+ wrap('Risk estimates are decision-support outputs and require qualified professional review. This report is not a diagnosis and should be interpreted alongside clinical history, examination and appropriate testing.',98).forEach((ln,i)=>text(52,y-i*10,ln,7));
  finishPage();
  const objects=[];const pageIds=[];objects[1]='<< /Type /Catalog /Pages 2 0 R >>';objects[2]='';objects[3]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';objects[4]='<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>';
- pages.forEach((pg,i)=>{const pid=5+i*2,cid=6+i*2;pageIds.push(pid);const stream=`${pg}`;const bytes=enc.encode(stream).length;objects[pid]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`;objects[cid]=`<< /Length ${bytes} >>\nstream\n${stream}endstream`;});
+ pages.forEach((pg,i)=>{const pid=5+i*2,cid=6+i*2;pageIds.push(pid);const stream=pg;const bytes=enc.encode(stream).length;objects[pid]=`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${cid} 0 R >>`;objects[cid]=`<< /Length ${bytes} >>\nstream\n${stream}endstream`;});
  objects[2]=`<< /Type /Pages /Kids [${pageIds.map(id=>id+' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
  const chunks=[enc.encode('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')],offsets=[0];let total=chunks[0].length;
  for(let i=1;i<objects.length;i++){const obj=enc.encode(`${i} 0 obj\n${objects[i]}\nendobj\n`);offsets[i]=total;chunks.push(obj);total+=obj.length;}
