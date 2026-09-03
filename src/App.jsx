@@ -75,7 +75,7 @@ function buildClinicalPdf({patient,model,tips}){
  const line=(x1,y1,x2,y2,rgb='0.84 0.87 0.91',lw=1)=>ops.push(`${rgb} RG\n${lw} w\n${x1} ${y1} m ${x2} ${y2} l S\n`);
  const section=(label,y)=>{colorText(52,y,label.toUpperCase(),9,'0.18 0.35 0.52',true);line(52,y-8,560,y-8)};
  const field=(x,y,label,value,w=244)=>{colorText(x,y,label.toUpperCase(),6.5,'0.40 0.45 0.50',true);text(x,y-15,value,8.5,true);line(x,y-23,x+w,y-23)};
- const beginPage=(pageNo)=>{ops.length=0;rect(0,0,612,792,'0.97 0.98 0.99');rect(0,742,612,50,'0.10 0.24 0.36');colorText(52,768,'CAREAXIS',13,'1 1 1',true);colorText(165,768,'HEALTH',9,'0.78 0.88 0.94',true);colorText(52,752,'CLINICAL INTELLIGENCE',6.2,'0.82 0.90 0.95');colorText(454,768,'REPORT',7.2,'1 1 1',true);colorText(454,752,`Page ${pageNo}`,6.2,'0.82 0.90 0.95');};
+ const beginPage=(pageNo)=>{ops.length=0;rect(0,0,612,792,'0.97 0.98 0.99');rect(0,742,612,50,'0.10 0.24 0.36');colorText(52,768,'CAREAXIS HEALTH',11.5,'1 1 1',true);colorText(52,751,'CLINICAL INTELLIGENCE',6.2,'0.82 0.90 0.95');colorText(500,768,'REPORT',7.2,'1 1 1',true);colorText(500,752,`Page ${pageNo}`,6.2,'0.82 0.90 0.95');};
  const finishPage=()=>{line(52,42,560,42,'0.80 0.84 0.88');colorText(52,27,'CareAxis Health | Clinical decision support',7,'0.45 0.49 0.54');colorText(390,27,`Confidential clinical document | ${REPORT_TEMPLATE}`,7,'0.45 0.49 0.54');pages.push(ops.join(''));};
  beginPage(1);
  colorText(52,706,'RISK ASSESSMENT REPORT',11,'0.10 0.24 0.36',true);colorText(52,689,'Structured clinical assessment summary',7.2,'0.35 0.40 0.45');
