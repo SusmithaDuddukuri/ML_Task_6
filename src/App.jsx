@@ -11,7 +11,7 @@ const accounts={
  patient:{label:'Patient',email:'patient@northstar.health',password:'patient123',patientId:'NS-20418',pages:['dashboard','health','assessments','appointments','reports','settings']}
 };
 const roleDescriptions={admin:'Full workspace administration and governance',clinician:'Patient care, assessments and clinical reporting',analyst:'Model, dataset and assessment analytics',patient:'Personal health, assessments and appointments'};
-const nav=[['dashboard','Overview','grid'],['patients','Patients','people'],['assessments','Risk assessments','pulse'],['appointments','Appointments','calendar'],['models','ML models','model'],['datasets','Datasets','database'],['analytics','Analytics','chart'],['reports','Reports','file'],['users','Access control','access'],['health','My health','heart'],['settings','Settings','settings']];
+const nav=[['dashboard','Overview','grid'],['patients','Patients','people'],['assessments','Risk assessments','pulse'],['appointments','Appointments','calendar'],['models','ML models','model'],['datasets','Datasets','database'],['analytics','Analytics','chart'],['reports','Reports','file'],['health','My health','heart'],['settings','Settings','settings']];
 const seedPatients=[
 {id:'NS-20418',name:'Anita Rao',age:48,health:{bloodPressure:'118 / 76',bmi:'24.6',heartRate:'68',activity:'4'},condition:'Diabetes risk',risk:18,band:'Low',date:'03 Sep 2026'},
 {id:'NS-20407',name:'Ravi Kumar',age:56,condition:'Cardiovascular risk',risk:62,band:'Moderate',date:'03 Sep 2026'},
