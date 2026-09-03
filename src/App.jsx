@@ -102,7 +102,7 @@ function buildClinicalPdf({patient,model,tips}){
    lines.forEach((ln,j)=>text(66,y-19-j*10,ln,7.1));
    y-=h+7;
  });
- if(y<122){finishPage();beginPage(pages.length+1);y=700;}
+ if(y<82){finishPage();beginPage(pages.length+1);y=700;}
  section('Clinical note',y);y-=20;
  wrap('Risk estimates are decision-support outputs and require qualified professional review. This report is not a diagnosis and should be interpreted alongside clinical history, examination and appropriate testing.',98).forEach((ln,i)=>text(52,y-i*10,ln,7));
  finishPage();
